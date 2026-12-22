@@ -1,11 +1,18 @@
 import { test, expect } from "@playwright/test";
 
-test("preserves landing copy and usable auth navigation", async ({ page }) => {
+test("shows HSIC lessons, training information and usable auth navigation", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("自分のペースで、");
-  await expect(page.getByText("WritePilotは、となりのきょうしつのためのオンライン学習プラットフォームです。")).toBeVisible();
+  await expect(page.getByText(/個人向けの講座は原則無料/)).toBeVisible();
+  await page.getByRole("link", { name: "無料講座を見る" }).click();
+  await expect(page).toHaveURL(/#lessons$/);
+  await expect(page.locator("#lessons article")).toHaveCount(3);
+  await expect(page.locator("#lessons")).toContainText("無料の会員登録とログイン");
+  await page.getByRole("link", { name: "法人研修について" }).click();
+  await expect(page).toHaveURL(/#business$/);
+  await expect(page.locator("#business")).toContainText("研修を準備しています");
   await page.getByRole("link", { name: "新規登録", exact: true }).click();
   await expect(page).toHaveURL(/\/signup$/);
   await expect(page.getByLabel("メールアドレス")).toBeVisible();
